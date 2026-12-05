@@ -47,6 +47,20 @@ module mul16 #(
             default: state_next = IDLE;
         endcase
     end
+        // ---------- Datapath ----------
+    always_ff @(posedge clk) begin
+        if (state == IDLE && req_valid) begin
+            acc    <= '0;
+            mcand  <= {{W{1'b0}}, a};
+            mplier <= b;
+            cnt    <= '0;
+        end else if (state == CALC) begin
+            if (mplier[0]) acc <= acc + mcand;
+            mcand  <= mcand << 1;
+            mplier <= mplier >> 1;
+            cnt    <= cnt + 1'b1;
+        end
+    end
 
     // ===== TAM THOI: gan hang so de bien dich duoc. Xoa o lab bo nhan. =====
     assign req_ready  = 1'b0;
